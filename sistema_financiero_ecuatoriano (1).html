@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Financiero Ecuatoriano</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C8A951;--dark:#0D1117;--darker:#080B0F;--surface:#131820;--surface2:#1A2230;--text:#E8EAF0;--muted:#8A95A8;--accent:#2E7FD9;--accent2:#1BA87E;--border:rgba(200,169,81,0.2);--red:#D94F4F}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);line-height:1.7;font-size:16px;overflow-x:hidden}
+
+/* ---- NAV ---- */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(13,17,23,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;transition:background 0.3s}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);letter-spacing:0.04em}
+.nav-links{display:flex;gap:1.4rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:0.78rem;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;transition:color 0.2s;position:relative;padding-bottom:2px}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1.5px;background:var(--gold);transition:width 0.3s;border-radius:2px}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s;display:block}
+@media(max-width:820px){.nav-links{display:none}.hamburger{display:flex}.nav-links.open{display:flex;flex-direction:column;position:fixed;top:64px;left:0;right:0;background:rgba(8,11,15,0.98);padding:1.5rem 2rem;border-bottom:1px solid var(--border);gap:1.2rem;z-index:200}}
+
+/* ---- HERO ---- */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6rem 2rem 4rem;position:relative;overflow:hidden}
+.hero-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=80&auto=format') center/cover no-repeat;opacity:0.12;transform:scale(1.05);transition:transform 8s ease;filter:brightness(0.6) saturate(0.4)}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(46,127,217,0.18) 0%,transparent 60%),radial-gradient(ellipse at 20% 70%,rgba(200,169,81,0.12) 0%,transparent 50%),linear-gradient(180deg,rgba(8,11,15,0.7) 0%,rgba(13,17,23,0.85) 100%)}
+.hero-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.018) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.018) 40px);pointer-events:none}
+#particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hero-content{position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(200,169,81,0.12);border:1px solid rgba(200,169,81,0.3);color:var(--gold);font-size:0.75rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;padding:0.4rem 1rem;border-radius:100px;margin-bottom:2rem;animation:fadeUp 0.8s ease both}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,5.5rem);font-weight:900;line-height:1.08;max-width:860px;margin-bottom:1.5rem;animation:fadeUp 0.8s 0.1s ease both}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p.lead{max-width:640px;color:var(--muted);font-size:1.05rem;margin-bottom:2.5rem;animation:fadeUp 0.8s 0.2s ease both}
+.hero-meta{display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.8s 0.3s ease both}
+.hero-meta-item{display:flex;flex-direction:column;align-items:center;gap:0.15rem}
+.hero-meta-item span:first-child{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted)}
+.hero-meta-item span:last-child{font-weight:600;color:var(--text);font-size:0.88rem}
+.scroll-cue{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);animation:bounce 2s infinite;color:var(--muted);font-size:1.4rem;z-index:2;cursor:pointer}
+
+/* ---- REVEAL ANIM ---- */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-left{opacity:0;transform:translateX(-36px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-left.visible{opacity:1;transform:none}
+.reveal-right{opacity:0;transform:translateX(36px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-right.visible{opacity:1;transform:none}
+.reveal-scale{opacity:0;transform:scale(0.92);transition:opacity 0.6s ease,transform 0.6s ease}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+.stagger>*{opacity:0;transform:translateY(28px);transition:opacity 0.6s ease,transform 0.6s ease}
+.stagger.visible>*{opacity:1;transform:none}
+.stagger.visible>*:nth-child(1){transition-delay:0s}
+.stagger.visible>*:nth-child(2){transition-delay:0.08s}
+.stagger.visible>*:nth-child(3){transition-delay:0.16s}
+.stagger.visible>*:nth-child(4){transition-delay:0.24s}
+.stagger.visible>*:nth-child(5){transition-delay:0.32s}
+.stagger.visible>*:nth-child(6){transition-delay:0.4s}
+.stagger.visible>*:nth-child(7){transition-delay:0.48s}
+
+/* ---- SECTIONS ---- */
+section{padding:5.5rem 2rem;max-width:1100px;margin:0 auto}
+.section-full{max-width:100%;padding:5.5rem 0}
+.section-inner{max-width:1100px;margin:0 auto;padding:0 2rem}
+.section-label{font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:0.7rem;display:flex;align-items:center;gap:0.6rem}
+.section-label::before{content:'';width:28px;height:2px;background:var(--gold);border-radius:2px;display:inline-block}
+h2{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.5vw,3rem);font-weight:700;margin-bottom:0.8rem;line-height:1.15}
+.subtitle{color:var(--muted);max-width:600px;margin-bottom:3rem;font-size:1rem}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:3px;margin:0.8rem 0 2.2rem}
+
+/* ---- IMG SECTION BANNER ---- */
+.img-banner{width:100%;height:320px;object-fit:cover;display:block;border-radius:18px;margin-bottom:3rem;opacity:0.85}
+.img-banner-full{width:100%;height:260px;object-fit:cover;display:block;opacity:0.6;filter:saturate(0.5)}
+.img-split{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:3rem}
+.img-split img{width:100%;height:220px;object-fit:cover;border-radius:14px;opacity:0.8;transition:opacity 0.3s,transform 0.3s}
+.img-split img:hover{opacity:1;transform:scale(1.02)}
+@media(max-width:640px){.img-split{grid-template-columns:1fr}}
+
+/* ---- ESTRUCTURA ---- */
+.structure-bg{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.structure-bg::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1464938050520-ef2270bb8ce8?w=1200&q=60&auto=format') center/cover no-repeat;opacity:0.04}
+.institutions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2.5rem}
+.inst-card{background:var(--surface2);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:1.2rem 1.4rem;display:flex;align-items:center;gap:0.9rem;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;cursor:default}
+.inst-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 32px rgba(200,169,81,0.12)}
+.inst-icon{font-size:1.5rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(200,169,81,0.1);border-radius:8px;flex-shrink:0}
+.inst-card span{font-size:0.88rem;font-weight:500;line-height:1.35}
+.top-banks{background:linear-gradient(135deg,var(--surface2),rgba(46,127,217,0.07));border:1px solid rgba(46,127,217,0.2);border-radius:16px;padding:2rem}
+.top-banks h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem}
+.bank-list{display:flex;flex-wrap:wrap;gap:0.7rem}
+.bank-tag{background:rgba(46,127,217,0.12);border:1px solid rgba(46,127,217,0.25);color:#7EB8F7;padding:0.35rem 0.9rem;border-radius:6px;font-size:0.83rem;font-weight:500;transition:background 0.2s,transform 0.2s}
+.bank-tag:hover{background:rgba(46,127,217,0.22);transform:translateY(-1px)}
+
+/* ---- ORGANISMOS ---- */
+.orgs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.4rem}
+.org-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.8rem;position:relative;overflow:hidden;transition:transform 0.25s,box-shadow 0.25s}
+.org-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.org-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.org-card.bce::before{background:var(--gold)}.org-card.sb::before{background:var(--accent)}.org-card.seps::before{background:var(--accent2)}.org-card.jprf::before{background:var(--red)}
+.org-abbr{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;margin-bottom:0.4rem}
+.org-card.bce .org-abbr{color:var(--gold)}.org-card.sb .org-abbr{color:var(--accent)}.org-card.seps .org-abbr{color:var(--accent2)}.org-card.jprf .org-abbr{color:var(--red)}
+.org-name{font-size:0.82rem;font-weight:500;color:var(--muted);margin-bottom:1.2rem;line-height:1.4}
+.org-tasks{list-style:none;display:flex;flex-direction:column;gap:0.6rem}
+.org-tasks li{font-size:0.84rem;color:#BAC2CE;padding-left:1rem;position:relative;line-height:1.4}
+.org-tasks li::before{content:'→';position:absolute;left:0;color:var(--gold);font-size:0.75rem}
+
+/* ---- FUNCIONES ---- */
+.funciones-bg{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.funciones-bg::after{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=60&auto=format') center/cover no-repeat;opacity:0.03}
+.funciones-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;position:relative;z-index:1}
+.func-card{background:var(--darker);border:1px solid rgba(255,255,255,0.05);border-radius:14px;padding:1.8rem;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;cursor:default}
+.func-card:hover{border-color:rgba(200,169,81,0.4);transform:translateY(-3px);box-shadow:0 8px 28px rgba(200,169,81,0.08)}
+.func-number{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:rgba(200,169,81,0.14);line-height:1;margin-bottom:0.5rem}
+.func-title{font-size:0.95rem;font-weight:700;color:var(--gold);margin-bottom:0.7rem;letter-spacing:0.02em}
+.func-desc{font-size:0.85rem;color:var(--muted);line-height:1.6}
+
+/* ---- CHARTS ---- */
+.charts-section{padding:5.5rem 2rem;max-width:1100px;margin:0 auto}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem}
+@media(max-width:700px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.8rem;transition:transform 0.25s}
+.chart-card:hover{transform:translateY(-2px)}
+.chart-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:1.5rem;color:var(--text)}
+.chart-title span{display:block;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:400;color:var(--muted);margin-top:0.2rem}
+.bar-chart{display:flex;flex-direction:column;gap:0.9rem}
+.bar-row{display:flex;flex-direction:column;gap:0.3rem}
+.bar-label-row{display:flex;justify-content:space-between;align-items:center}
+.bar-label{font-size:0.8rem;font-weight:500;color:var(--text)}
+.bar-value{font-size:0.78rem;font-weight:700;color:var(--gold)}
+.bar-track{height:8px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:10px;width:0;transition:width 1.4s cubic-bezier(0.16,1,0.3,1)}
+.donut-wrap{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.donut-svg{flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:0.7rem;flex:1;min-width:140px}
+.legend-item{display:flex;align-items:center;gap:0.6rem;font-size:0.8rem}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-pct{margin-left:auto;font-weight:700;font-size:0.82rem}
+
+/* ---- PROBLEMAS ---- */
+.problemas-bg{background:linear-gradient(180deg,var(--surface) 0%,var(--dark) 100%);border-top:1px solid var(--border);position:relative;overflow:hidden}
+.problemas-bg::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=60&auto=format') center/cover no-repeat;opacity:0.04}
+.problemas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;position:relative;z-index:1}
+.problema-card{background:rgba(13,17,23,0.8);border:1px solid rgba(217,79,79,0.15);border-radius:14px;padding:1.6rem;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;backdrop-filter:blur(4px)}
+.problema-card:hover{border-color:rgba(217,79,79,0.45);transform:translateY(-3px);box-shadow:0 10px 32px rgba(217,79,79,0.1)}
+.problema-icon{font-size:1.8rem;margin-bottom:0.8rem;display:block}
+.problema-title{font-size:0.92rem;font-weight:700;color:#E88A8A;margin-bottom:0.6rem}
+.problema-desc{font-size:0.82rem;color:var(--muted);line-height:1.6}
+
+/* ---- ANÁLISIS CRÍTICO ---- */
+.critico-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:640px){.critico-grid{grid-template-columns:1fr}}
+.critico-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.6rem}
+.critico-block h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:0.8rem;color:var(--gold)}
+.critico-block p{font-size:0.85rem;color:var(--muted);line-height:1.7}
+.critico-highlight{grid-column:1 / -1;background:linear-gradient(135deg,rgba(217,79,79,0.06),rgba(200,169,81,0.06));border:1px solid rgba(200,169,81,0.2);border-radius:14px;padding:1.8rem}
+.critico-highlight p{font-size:0.9rem;color:#BAC2CE;line-height:1.8}
+.stat-callout{display:inline-block;background:rgba(200,169,81,0.12);border:1px solid rgba(200,169,81,0.3);border-radius:6px;padding:0.1rem 0.5rem;font-weight:700;color:var(--gold)}
+
+/* ---- PROPUESTA ---- */
+.propuesta-hero{background:linear-gradient(135deg,rgba(27,168,126,0.08),rgba(46,127,217,0.08));border:1px solid rgba(27,168,126,0.2);border-radius:20px;padding:2.5rem;margin-bottom:2.5rem;position:relative;overflow:hidden}
+.propuesta-hero::before{content:'INFID';position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:7rem;font-weight:900;color:rgba(27,168,126,0.06);pointer-events:none;line-height:1}
+.propuesta-hero h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2);margin-bottom:0.7rem}
+.propuesta-hero p{color:var(--muted);font-size:0.9rem;max-width:600px;line-height:1.7}
+.fases-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin-bottom:2.5rem}
+.fase-card{background:var(--surface);border:1px solid rgba(27,168,126,0.2);border-radius:12px;padding:1.2rem;transition:border-color 0.25s,transform 0.25s}
+.fase-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.fase-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:rgba(27,168,126,0.28);margin-bottom:0.4rem}
+.fase-title{font-size:0.78rem;font-weight:700;color:var(--accent2);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em}
+.fase-desc{font-size:0.8rem;color:var(--muted);line-height:1.5}
+.benefits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.8rem}
+.benefit-item{display:flex;align-items:center;gap:0.6rem;background:rgba(27,168,126,0.06);border:1px solid rgba(27,168,126,0.15);border-radius:10px;padding:0.8rem 1rem;font-size:0.82rem;color:#A5D6C8;transition:background 0.2s,transform 0.2s}
+.benefit-item:hover{background:rgba(27,168,126,0.12);transform:translateX(4px)}
+.benefit-item::before{content:'✓';color:var(--accent2);font-weight:700;flex-shrink:0}
+
+/* ---- RESUMEN FINAL ---- */
+.resumen-bg{background:linear-gradient(135deg,rgba(8,11,15,0.95),rgba(19,24,32,0.95));border-top:1px solid var(--border);position:relative;overflow:hidden}
+.resumen-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1400&q=70&auto=format') center/cover no-repeat;opacity:0.06}
+.resumen-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem;margin-bottom:3rem;position:relative;z-index:1}
+.kpi-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:1.8rem 1.4rem;text-align:center;transition:transform 0.25s,border-color 0.25s}
+.kpi-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.kpi-num{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--gold),#E8C96A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.4rem}
+.kpi-label{font-size:0.78rem;color:var(--muted);font-weight:500;line-height:1.4}
+.resumen-text{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;position:relative;z-index:1}
+@media(max-width:640px){.resumen-text{grid-template-columns:1fr}}
+.resumen-block{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1.6rem}
+.resumen-block h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);margin-bottom:0.8rem}
+.resumen-block p{font-size:0.85rem;color:var(--muted);line-height:1.7}
+.resumen-wide{grid-column:1 / -1;background:linear-gradient(135deg,rgba(46,127,217,0.07),rgba(27,168,126,0.07));border:1px solid rgba(46,127,217,0.2);border-radius:14px;padding:1.8rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.resumen-wide-icon{font-size:3.5rem;flex-shrink:0}
+.resumen-wide-text h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--accent2);margin-bottom:0.5rem}
+.resumen-wide-text p{font-size:0.88rem;color:#BAC2CE;line-height:1.7}
+
+/* ---- BIBLIO ---- */
+.biblio-bg{background:var(--darker);border-top:1px solid var(--border)}
+.biblio-list{display:flex;flex-direction:column;gap:0.8rem;max-width:800px}
+.biblio-item{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:1rem 1.3rem;font-size:0.84rem;color:var(--muted);line-height:1.6;transition:border-color 0.2s}
+.biblio-item:hover{border-color:var(--border)}
+.biblio-item strong{color:var(--text);font-weight:600}
+.biblio-item a{color:var(--accent);text-decoration:none;font-size:0.8rem;word-break:break-all}
+.biblio-item a:hover{text-decoration:underline}
+
+/* ---- FOOTER ---- */
+footer{background:var(--darker);border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:0.8rem}
+footer strong{color:var(--gold)}
+
+/* ---- ANIMS ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse-ring{0%{transform:scale(0.9);opacity:0.7}100%{transform:scale(1.4);opacity:0}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+.float-el{animation:float 5s ease-in-out infinite}
+
+/* ---- PULSE STATS ---- */
+.pulse-dot{position:relative;display:inline-block;width:10px;height:10px}
+.pulse-dot::before,.pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%}
+.pulse-dot::before{background:var(--accent2)}
+.pulse-dot::after{background:var(--accent2);animation:pulse-ring 1.8s ease-out infinite}
+
+/* ---- COUNTER ---- */
+.counter{display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SFE · Ecuador</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#estructura">Estructura</a></li>
+    <li><a href="#organismos">Organismos</a></li>
+    <li><a href="#funciones">Funciones</a></li>
+    <li><a href="#datos">Indicadores</a></li>
+    <li><a href="#problemas">Desafíos</a></li>
+    <li><a href="#propuesta">Propuesta</a></li>
+    <li><a href="#resumen">Resumen</a></li>
+    <li><a href="#bibliografia">Bibliografía</a></li>
+  </ul>
+  <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-img" id="heroImg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grid"></div>
+  <canvas id="particles"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">📄 Investigación Académica · PUCE 2025</div>
+    <h1>Sistema Financiero<br><em>Ecuatoriano</em></h1>
+    <p class="lead">Estructura, funciones, responsabilidades y desafíos en el contexto de la dolarización. Análisis crítico e innovador.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span>Autores</span><span>Jonathan Simba & Sebastian Mosquera</span></div>
+      <div class="hero-meta-item"><span>Institución</span><span>PUCE — Pontificia Universidad Católica del Ecuador</span></div>
+      <div class="hero-meta-item"><span>Materia</span><span>Introducción a la Macroeconomía</span></div>
+    </div>
+  </div>
+  <div class="scroll-cue" onclick="document.getElementById('estructura').scrollIntoView({behavior:'smooth'})">↓</div>
+</div>
+
+<!-- ESTRUCTURA -->
+<div class="section-full structure-bg" id="estructura">
+  <div class="section-inner">
+    <section style="padding:5.5rem 0;max-width:100%">
+      <div class="section-label reveal">01 · Composición</div>
+      <h2 class="reveal">Estructura del Sistema Financiero</h2>
+      <div class="divider reveal"></div>
+      <p class="subtitle reveal">El sistema financiero ecuatoriano está conformado por instituciones públicas y privadas que captan recursos, administran riesgos y otorgan financiamiento.</p>
+
+      <div class="img-split reveal">
+        <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80&auto=format" alt="Edificios financieros Ecuador" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=80&auto=format" alt="Banca y finanzas" loading="lazy">
+      </div>
+
+      <div class="institutions-grid stagger">
+        <div class="inst-card"><div class="inst-icon">🏦</div><span>Bancos Privados</span></div>
+        <div class="inst-card"><div class="inst-icon">🏛️</div><span>Bancos Públicos</span></div>
+        <div class="inst-card"><div class="inst-icon">🤝</div><span>Cooperativas de Ahorro y Crédito</span></div>
+        <div class="inst-card"><div class="inst-icon">🏠</div><span>Mutualistas</span></div>
+        <div class="inst-card"><div class="inst-icon">⚙️</div><span>Compañías de Servicios Financieros</span></div>
+        <div class="inst-card"><div class="inst-icon">🔧</div><span>Instituciones Auxiliares del SF</span></div>
+        <div class="inst-card"><div class="inst-icon">🛡️</div><span>Compañías de Seguros</span></div>
+      </div>
+
+      <div class="top-banks reveal" style="margin-top:1.5rem">
+        <h3>🏆 Principales Bancos del País</h3>
+        <div class="bank-list stagger">
+          <span class="bank-tag">Banco Pichincha</span>
+          <span class="bank-tag">Banco Guayaquil</span>
+          <span class="bank-tag">Banco del Pacífico</span>
+          <span class="bank-tag">Produbanco</span>
+          <span class="bank-tag">Banco Internacional</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ORGANISMOS -->
+<section id="organismos">
+  <div class="section-label reveal">02 · Regulación</div>
+  <h2 class="reveal">Organismos de Control</h2>
+  <div class="divider reveal"></div>
+  <p class="subtitle reveal">La estabilidad financiera depende de organismos especializados que supervisan y regulan el funcionamiento del sistema.</p>
+
+  <img class="img-banner reveal" src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&q=75&auto=format" alt="Regulación financiera" loading="lazy">
+
+  <div class="orgs-grid stagger">
+    <div class="org-card bce">
+      <div class="org-abbr">BCE</div>
+      <div class="org-name">Banco Central del Ecuador</div>
+      <ul class="org-tasks">
+        <li>Administra el sistema monetario en dolarización</li>
+        <li>Gestiona reservas internacionales</li>
+        <li>Elabora estadísticas económicas y financieras</li>
+        <li>Supervisa sistemas de pago</li>
+      </ul>
+    </div>
+    <div class="org-card sb">
+      <div class="org-abbr">SB</div>
+      <div class="org-name">Superintendencia de Bancos</div>
+      <ul class="org-tasks">
+        <li>Supervisa creación, operación y cierre de IFIs</li>
+        <li>Garantiza estabilidad financiera del sistema</li>
+        <li>Protege los derechos de los consumidores</li>
+      </ul>
+    </div>
+    <div class="org-card seps">
+      <div class="org-abbr">SEPS</div>
+      <div class="org-name">Superintendencia de Economía Popular y Solidaria</div>
+      <ul class="org-tasks">
+        <li>Regula cooperativas de ahorro y crédito</li>
+        <li>Promueve principios de solidaridad y ética</li>
+        <li>Supervisa implementación del sistema SARAS</li>
+      </ul>
+    </div>
+    <div class="org-card jprf">
+      <div class="org-abbr">JPRF</div>
+      <div class="org-name">Junta de Política y Regulación Financiera</div>
+      <ul class="org-tasks">
+        <li>Emite normas para el sistema financiero</li>
+        <li>Define lineamientos regulatorios</li>
+        <li>Vela por la estabilidad financiera nacional</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONES -->
+<div class="section-full funciones-bg" id="funciones">
+  <div class="section-inner">
+    <section style="padding:5.5rem 0;max-width:100%">
+      <div class="section-label reveal">03 · Rol económico</div>
+      <h2 class="reveal">Funciones del Sistema Financiero</h2>
+      <div class="divider reveal"></div>
+      <p class="subtitle reveal">El sistema actúa como motor económico a través de seis funciones fundamentales que sostienen el desarrollo nacional.</p>
+
+      <div class="funciones-grid stagger">
+        <div class="func-card"><div class="func-number">01</div><div class="func-title">Intermediación Financiera</div><div class="func-desc">Conecta ahorristas con inversores, transformando depósitos de corto plazo en préstamos de largo plazo y gestionando el riesgo en el proceso.</div></div>
+        <div class="func-card"><div class="func-number">02</div><div class="func-title">Mecanismo de Pagos</div><div class="func-desc">Administra la infraestructura que permite mover dinero de forma rápida y segura, vital para que el comercio y la economía diaria no se detengan.</div></div>
+        <div class="func-card"><div class="func-number">03</div><div class="func-title">Gestión de Riesgos</div><div class="func-desc">Permite a empresas protegerse contra variaciones de precios mediante mercados especializados. Los seguros redistribuyen riesgos y aportan estabilidad.</div></div>
+        <div class="func-card"><div class="func-number">04</div><div class="func-title">Movilización de Capital</div><div class="func-desc">Reúne el ahorro disperso y lo dirige a sectores que generan tecnología y crecimiento, asegurando que los recursos vayan donde generan más retorno.</div></div>
+        <div class="func-card"><div class="func-number">05</div><div class="func-title">Creación de Liquidez</div><div class="func-desc">Las instituciones inyectan movimiento a la economía al otorgar créditos. Actúa como motor de sostenibilidad financiando proyectos ESG.</div></div>
+        <div class="func-card"><div class="func-number">06</div><div class="func-title">Reducción de Costos</div><div class="func-desc">Al centralizar información y procesos, hace que investigar, negociar y operar sea más barato y rápido para todos los actores del mercado.</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- DATOS -->
+<section class="charts-section" id="datos">
+  <div class="section-label reveal">04 · Visualización de datos</div>
+  <h2 class="reveal">Indicadores del Sistema</h2>
+  <div class="divider reveal"></div>
+  <p class="subtitle reveal">Representación visual de los principales actores y métricas del sistema financiero ecuatoriano.</p>
+
+  <div class="charts-grid">
+    <div class="chart-card reveal-left">
+      <div class="chart-title">Concentración Bancaria<span>Participación estimada en activos totales (%)</span></div>
+      <div class="bar-chart" id="barChart">
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Banco Pichincha</span><span class="bar-value">28%</span></div><div class="bar-track"><div class="bar-fill" data-w="28" style="background:linear-gradient(90deg,#C8A951,#A88630)"></div></div></div>
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Banco Guayaquil</span><span class="bar-value">15%</span></div><div class="bar-track"><div class="bar-fill" data-w="15" style="background:linear-gradient(90deg,#2E7FD9,#1A5FA0)"></div></div></div>
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Banco del Pacífico</span><span class="bar-value">12%</span></div><div class="bar-track"><div class="bar-fill" data-w="12" style="background:linear-gradient(90deg,#1BA87E,#127A5C)"></div></div></div>
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Produbanco</span><span class="bar-value">10%</span></div><div class="bar-track"><div class="bar-fill" data-w="10" style="background:linear-gradient(90deg,#9B6DE8,#7045C0)"></div></div></div>
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Banco Internacional</span><span class="bar-value">8%</span></div><div class="bar-track"><div class="bar-fill" data-w="8" style="background:linear-gradient(90deg,#D94F4F,#A83030)"></div></div></div>
+        <div class="bar-row"><div class="bar-label-row"><span class="bar-label">Otros Bancos</span><span class="bar-value">27%</span></div><div class="bar-track"><div class="bar-fill" data-w="27" style="background:rgba(255,255,255,0.15)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="chart-card reveal-right">
+      <div class="chart-title">Composición del Sistema<span>Distribución por tipo de entidad (estimada)</span></div>
+      <div class="donut-wrap">
+        <svg class="donut-svg float-el" width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#1A2230" stroke-width="22"/>
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#C8A951" stroke-width="22" stroke-dasharray="107.5 175.5" stroke-dashoffset="70.7" transform="rotate(-90 65 65)" style="transition:stroke-dasharray 1.4s ease"/>
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#2E7FD9" stroke-width="22" stroke-dasharray="90.6 192.4" stroke-dashoffset="-36.8" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#1BA87E" stroke-width="22" stroke-dasharray="45.3 237.7" stroke-dashoffset="-127.4" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#9B6DE8" stroke-width="22" stroke-dasharray="39.6 243.4" stroke-dashoffset="-172.7" transform="rotate(-90 65 65)"/>
+          <text x="65" y="70" text-anchor="middle" fill="#E8EAF0" font-family="Playfair Display,serif" font-size="12" font-weight="700">100%</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#C8A951"></div><span>Bancos Privados</span><span class="legend-pct" style="color:#C8A951">38%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2E7FD9"></div><span>Cooperativas</span><span class="legend-pct" style="color:#2E7FD9">32%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1BA87E"></div><span>Seguros</span><span class="legend-pct" style="color:#1BA87E">16%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#9B6DE8"></div><span>Otros</span><span class="legend-pct" style="color:#9B6DE8">14%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card reveal" style="grid-column:1/-1">
+      <div class="chart-title">Petróleo vs. Morosidad Crediticia<span>Período crítico 2014–2020 · relación inversa</span></div>
+      <svg width="100%" viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <defs>
+          <linearGradient id="gPetro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8A951" stop-opacity="0.35"/><stop offset="100%" stop-color="#C8A951" stop-opacity="0"/></linearGradient>
+          <linearGradient id="gMor" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D94F4F" stop-opacity="0.25"/><stop offset="100%" stop-color="#D94F4F" stop-opacity="0"/></linearGradient>
+        </defs>
+        <line x1="60" y1="20" x2="60" y2="155" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="60" y1="155" x2="680" y2="155" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="60" y1="105" x2="680" y2="105" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="60" y1="65" x2="680" y2="65" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="4"/>
+        <text x="80" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2014</text>
+        <text x="180" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2015</text>
+        <text x="280" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2016</text>
+        <text x="380" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2017</text>
+        <text x="480" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2018</text>
+        <text x="580" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2019</text>
+        <text x="660" y="173" fill="#8A95A8" font-size="10" text-anchor="middle">2020</text>
+        <path d="M80,42 L180,82 L280,115 L380,92 L480,78 L580,72 L660,88" fill="none" stroke="#C8A951" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M80,42 L180,82 L280,115 L380,92 L480,78 L580,72 L660,88 L660,155 L80,155 Z" fill="url(#gPetro)"/>
+        <path d="M80,135 L180,128 L280,88 L380,78 L480,88 L580,92 L660,98" fill="none" stroke="#D94F4F" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M80,135 L180,128 L280,88 L380,78 L480,88 L580,92 L660,98 L660,155 L80,155 Z" fill="url(#gMor)"/>
+        <circle cx="280" cy="115" r="5" fill="#C8A951" opacity="0.9"/>
+        <circle cx="280" cy="88" r="5" fill="#D94F4F" opacity="0.9"/>
+        <line x1="280" y1="86" x2="280" y2="160" stroke="rgba(217,79,79,0.35)" stroke-width="1" stroke-dasharray="3"/>
+        <text x="240" y="185" fill="#D94F4F" font-size="9">Crisis 2015-16</text>
+        <rect x="430" y="24" width="8" height="3" fill="#C8A951" rx="2"/><text x="443" y="29" fill="#C8A951" font-size="10">Precio Petróleo ↓</text>
+        <rect x="430" y="38" width="8" height="3" fill="#D94F4F" rx="2"/><text x="443" y="43" fill="#D94F4F" font-size="10">Morosidad ↑</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMAS -->
+<div class="section-full problemas-bg" id="problemas">
+  <div class="section-inner">
+    <section style="padding:5.5rem 0;max-width:100%">
+      <div class="section-label reveal">05 · Desafíos</div>
+      <h2 class="reveal">Problemáticas Actuales</h2>
+      <div class="divider reveal"></div>
+      <p class="subtitle reveal">El sistema financiero ecuatoriano enfrenta múltiples desafíos que limitan su eficiencia, competitividad e inclusión.</p>
+
+      <div class="problemas-grid stagger">
+        <div class="problema-card"><span class="problema-icon">💵</span><div class="problema-title">Impacto de la Dolarización</div><div class="problema-desc">Trajo estabilidad macroeconómica pero eliminó la soberanía monetaria. El país depende de la Reserva Federal de EE. UU. y no solucionó problemas estructurales como la desigualdad.</div></div>
+        <div class="problema-card"><span class="problema-icon">⚖️</span><div class="problema-title">Regulaciones Uniformes en Cooperativas</div><div class="problema-desc">Las cooperativas están sujetas a las mismas normativas que la banca tradicional, ignorando sus objetivos y estructuras diferentes. Esto limita su capacidad de aplicar principios éticos.</div></div>
+        <div class="problema-card"><span class="problema-icon">🛢️</span><div class="problema-title">Dependencia del Petróleo</div><div class="problema-desc">El sistema es altamente vulnerable a ingresos petroleros. La caída de precios del crudo en 2015–2016 elevó la morosidad crediticia y redujo rentabilidad de los bancos privados.</div></div>
+        <div class="problema-card"><span class="problema-icon">🔐</span><div class="problema-title">Ciberseguridad y Riesgos Tecnológicos</div><div class="problema-desc">Marco legal débil y escasez de recursos técnicos frente a amenazas cibernéticas crecientes. Se plantea implementar equipos CSIRT y programas de intercambio de información.</div></div>
+        <div class="problema-card"><span class="problema-icon">📱</span><div class="problema-title">Fracaso del Dinero Electrónico</div><div class="problema-desc">El proyecto no prosperó por falta de confianza ciudadana. Refleja una desconfianza generalizada hacia el manejo estatal de fondos y frena la transformación digital.</div></div>
+        <div class="problema-card"><span class="problema-icon">🏦</span><div class="problema-title">Concentración Bancaria</div><div class="problema-desc">El mercado está concentrado en pocos actores, lo que reduce la libre competencia. El exceso de regulaciones y la economía desacelerada ponen en riesgo la liquidez del sector.</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ANÁLISIS CRÍTICO -->
+<section id="critico">
+  <div class="section-label reveal">06 · Análisis</div>
+  <h2 class="reveal">Análisis Crítico</h2>
+  <div class="divider reveal"></div>
+
+  <img class="img-banner reveal" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=75&auto=format" alt="Análisis de datos financieros" loading="lazy" style="height:280px">
+
+  <div class="critico-grid">
+    <div class="critico-highlight reveal">
+      <p>El sistema financiero ecuatoriano enfrenta una encrucijada donde la teoría legal choca con la realidad de una economía dolarizada. La estructura regulatoria arrastra carga burocrática y duplicidad de funciones. Las <span class="stat-callout">MIPYMES sostienen el 55% del empleo</span> en Ecuador, pero la banca formal concentra el crédito en actores de menor riesgo, excluyendo a los verdaderos motores de la economía popular.</p>
+    </div>
+    <div class="critico-block reveal-left">
+      <h3>Desafío Tecnológico</h3>
+      <p>Con el crecimiento de la banca digital y el ecosistema fintech, las amenazas de ciberseguridad avanzan mucho más rápido que las leyes locales. Las autoridades enfrentan el dilema de endurecer controles sin asfixiar la innovación que los usuarios demandan.</p>
+    </div>
+    <div class="critico-block reveal-right">
+      <h3>Presión Demográfica</h3>
+      <p>El envejecimiento demográfico ejerce una presión silenciosa sobre el sistema de pensiones del IESS. Si este déficit de largo plazo no se reforma, terminará absorbiendo recursos estatales y comprometiendo la confianza macroeconómica del país.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROPUESTA -->
+<div class="section-full" style="background:linear-gradient(180deg,var(--dark),var(--surface))" id="propuesta">
+  <div class="section-inner">
+    <section style="padding:5.5rem 0;max-width:100%">
+      <div class="section-label reveal">07 · Innovación</div>
+      <h2 class="reveal">Propuesta Innovadora: INFID</h2>
+      <div class="divider reveal"></div>
+
+      <div class="img-split reveal">
+        <img src="https://images.unsplash.com/photo-1633158829585-23ba8f7c8caf?w=800&q=75&auto=format" alt="Identidad digital biométrica" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&q=75&auto=format" alt="Seguridad financiera digital" loading="lazy">
+      </div>
+
+      <div class="propuesta-hero reveal">
+        <h3>Sistema Nacional de Identidad Financiera Digital Segura</h3>
+        <p>Crear una Identidad Financiera Digital Única para cada ciudadano ecuatoriano, integrada entre bancos, cooperativas, el BCE y organismos de control. Funcionaría mediante tecnologías de autenticación biométrica (reconocimiento facial, huella digital) para realizar transacciones de manera más segura, rápida y confiable.</p>
+      </div>
+
+      <div class="section-label reveal" style="margin-bottom:1.2rem">Implementación por Fases</div>
+      <div class="fases-grid stagger">
+        <div class="fase-card"><div class="fase-num">01</div><div class="fase-title">Identidad Digital</div><div class="fase-desc">Creación de identidad financiera digital vinculada a la cédula ecuatoriana.</div></div>
+        <div class="fase-card"><div class="fase-num">02</div><div class="fase-title">Registro Biométrico</div><div class="fase-desc">Registro seguro mediante huella digital y reconocimiento facial.</div></div>
+        <div class="fase-card"><div class="fase-num">03</div><div class="fase-title">Integración</div><div class="fase-desc">Integración de bancos, cooperativas y organismos en una plataforma única.</div></div>
+        <div class="fase-card"><div class="fase-num">04</div><div class="fase-title">Validación</div><div class="fase-desc">Validación inmediata de usuarios para transacciones, créditos y pagos.</div></div>
+        <div class="fase-card"><div class="fase-num">05</div><div class="fase-title">Monitoreo IA</div><div class="fase-desc">Monitoreo permanente mediante inteligencia artificial y sistemas antifraude.</div></div>
+      </div>
+
+      <div class="section-label reveal" style="margin-bottom:1.2rem">Beneficios Esperados</div>
+      <div class="benefits-grid stagger">
+        <div class="benefit-item">Mayor seguridad en operaciones</div>
+        <div class="benefit-item">Disminución del fraude digital</div>
+        <div class="benefit-item">Reducción de costos operativos</div>
+        <div class="benefit-item">Incremento de la confianza ciudadana</div>
+        <div class="benefit-item">Mayor adopción digital</div>
+        <div class="benefit-item">Estabilidad financiera nacional</div>
+        <div class="benefit-item">Mayor protección de datos personales</div>
+        <div class="benefit-item">Reducción de delitos financieros</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- RESUMEN -->
+<div class="section-full resumen-bg" id="resumen">
+  <div class="resumen-img"></div>
+  <div class="section-inner">
+    <section style="padding:5.5rem 0;max-width:100%;position:relative;z-index:1">
+      <div class="section-label reveal">08 · Síntesis</div>
+      <h2 class="reveal">Resumen General</h2>
+      <div class="divider reveal"></div>
+      <p class="subtitle reveal">Una visión consolidada del sistema financiero ecuatoriano: sus logros, sus limitaciones y el camino hacia la modernización.</p>
+
+      <div class="resumen-kpis stagger">
+        <div class="kpi-card">
+          <div class="kpi-num"><span class="counter" data-target="5">0</span>+</div>
+          <div class="kpi-label">Tipos de instituciones financieras en el sistema</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num"><span class="counter" data-target="4">0</span></div>
+          <div class="kpi-label">Organismos de control y regulación del sector</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num"><span class="counter" data-target="55">0</span>%</div>
+          <div class="kpi-label">del empleo nacional sostenido por MIPYMES</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num"><span class="counter" data-target="25">0</span>+</div>
+          <div class="kpi-label">años de dolarización vigente en Ecuador</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num"><span class="counter" data-target="5">0</span></div>
+          <div class="kpi-label">fases de implementación del proyecto INFID</div>
+        </div>
+      </div>
+
+      <div class="resumen-text stagger">
+        <div class="resumen-block">
+          <h3>🏛️ Dolarización y Estabilidad</h3>
+          <p>Desde el año 2000, la dolarización ha sido el eje del sistema financiero ecuatoriano. Si bien trajo estabilidad macroeconómica y control inflacionario, también eliminó la soberanía monetaria y profundizó la dependencia de factores externos, limitando la capacidad de respuesta ante crisis internacionales.</p>
+        </div>
+        <div class="resumen-block">
+          <h3>🤝 Cooperativas e Inclusión</h3>
+          <p>Las cooperativas de ahorro y crédito son pilares de la inclusión financiera, especialmente en sectores rurales y populares. Sin embargo, enfrentan regulaciones diseñadas para la banca tradicional que no reconocen su naturaleza solidaria, limitando su desarrollo e impacto social.</p>
+        </div>
+        <div class="resumen-block">
+          <h3>🔐 Ciberseguridad Urgente</h3>
+          <p>Las amenazas cibernéticas avanzan mucho más rápido que el marco legal ecuatoriano. La falta de recursos técnicos y regulación especializada expone al sistema financiero a riesgos críticos. El fracaso del dinero electrónico evidenció que sin confianza ciudadana, ninguna innovación prospera.</p>
+        </div>
+        <div class="resumen-block">
+          <h3>📈 Concentración Bancaria</h3>
+          <p>Un número reducido de bancos privados concentra la mayoría de los activos del sistema. Esta estructura limita la competencia, dificulta el acceso equitativo al crédito y genera vulnerabilidades ante shocks externos como la caída del precio del petróleo.</p>
+        </div>
+        <div class="resumen-wide">
+          <div class="resumen-wide-icon float-el">🚀</div>
+          <div class="resumen-wide-text">
+            <h3>El futuro del sistema: transformación digital segura</h3>
+            <p>La propuesta INFID (Identidad Financiera Digital Segura) representa la apuesta más viable para modernizar el sistema sin sacrificar la confianza ciudadana. Al integrar biometría, inteligencia artificial y coordinación interinstitucional, Ecuador puede dar el salto hacia un ecosistema financiero más eficiente, transparente e inclusivo. La confianza ciudadana es el activo más valioso — y sin ella, ninguna reforma tecnológica tendrá éxito.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- BIBLIOGRAFÍA -->
+<div class="section-full biblio-bg" id="bibliografia">
+  <div class="section-inner">
+    <section style="padding:5rem 0;max-width:100%">
+      <div class="section-label reveal">09 · Referencias</div>
+      <h2 class="reveal">Bibliografía</h2>
+      <div class="divider reveal"></div>
+      <div class="biblio-list reveal">
+        <div class="biblio-item"><strong>Banco Central del Ecuador.</strong> (2025). <em>Información estadística financiera.</em> <br><a href="https://www.bce.fin.ec" target="_blank">https://www.bce.fin.ec</a></div>
+        <div class="biblio-item"><strong>Banco Internacional.</strong> (2020). <em>Sistema financiero ecuatoriano: qué es y cómo funciona.</em> <br><a href="https://www.bancointernacional.com.ec" target="_blank">https://www.bancointernacional.com.ec</a></div>
+        <div class="biblio-item"><strong>Superintendencia de Bancos.</strong> (2025). <em>Portal institucional y normativa del sistema financiero.</em> <br><a href="https://www.superbancos.gob.ec" target="_blank">https://www.superbancos.gob.ec</a></div>
+        <div class="biblio-item"><strong>Primicias.</strong> (2026). <em>El sistema bancario de Ecuador está sólido y solvente, según la Superintendencia de Bancos.</em></div>
+        <div class="biblio-item"><strong>Forbes Ecuador.</strong> (2025). <em>Superintendencia de Bancos garantiza estabilidad del sistema financiero ecuatoriano.</em></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p>Pontificia Universidad Católica del Ecuador · Introducción a la Macroeconomía</p>
+  <p style="margin-top:0.4rem">Elaborado por <strong>Jonathan Simba</strong> y <strong>Sebastian Mosquera</strong> · 2025</p>
+</footer>
+
+<script>
+// PARTICLES
+(function(){
+  const canvas=document.getElementById('particles');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  function mkPt(){return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:Math.random()*1.5+0.5,a:Math.random()*0.5+0.1}}
+  function init(){resize();pts=Array.from({length:60},mkPt)}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;
+      if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,169,81,${p.a})`;ctx.fill();
+    });
+    pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<120){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(200,169,81,${0.15*(1-d/120)})`;ctx.lineWidth=0.5;ctx.stroke()}
+    }));
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  init();draw();
+})();
+
+// PARALLAX hero img
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY;
+  const img=document.getElementById('heroImg');
+  if(img)img.style.transform=`scale(1.05) translateY(${s*0.15}px)`;
+});
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // trigger bar charts
+      e.target.querySelectorAll&&e.target.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.dataset.w+'%'});
+      // trigger counters
+      e.target.querySelectorAll&&e.target.querySelectorAll('.counter').forEach(animCounter);
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:0.12});
+
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale,.stagger').forEach(el=>obs.observe(el));
+
+// Observe bar chart container separately
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.dataset.w+'%'});
+      barObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.2});
+document.querySelectorAll('#barChart').forEach(el=>barObs.observe(el));
+
+// COUNTER
+function animCounter(el){
+  const target=parseInt(el.dataset.target);
+  let cur=0;
+  const step=Math.ceil(target/40);
+  const t=setInterval(()=>{
+    cur=Math.min(cur+step,target);
+    el.textContent=cur;
+    if(cur>=target)clearInterval(t);
+  },35);
+}
+// Also trigger counters when kpi section enters view
+const kpiObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.counter').forEach(animCounter);
+      kpiObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.2});
+document.querySelectorAll('.resumen-kpis').forEach(el=>kpiObs.observe(el));
+</script>
+</body>
+</html>
